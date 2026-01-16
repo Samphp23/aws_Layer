@@ -1,0 +1,15 @@
+mkdir pandas_layer
+cd pandas_layer
+mkdir python
+pip3 install pandas -t python/
+zip -r pandas_layer.zip python
+aws s3 cp pandas_layer.zip s3://my-lambda-layers-bucket/pandas_layer.zip
+
+aws lambda publish-layer-version \
+  --layer-name pandas-layer \
+  --content S3Bucket=my-lambda-layers-bucket,S3Key=pandas_layer.zip \
+  --compatible-runtimes python3.11
+
+aws lambda update-function-configuration \
+  --function-name my-lambda-function \
+  --layers arn:aws:lambda:REGION:ACCOUNT_ID:layer:pandas-layer:1
